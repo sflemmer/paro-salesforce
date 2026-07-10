@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Paro × Qualified — More pipeline. Same traffic. Zero new headcount.</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.22.5/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans:    ['Inter', 'system-ui', 'sans-serif'],
+          display: ['Poppins', 'system-ui', 'sans-serif'],
+          mono:    ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        },
+        colors: {
+          pr: {
+            ink:     '#0A0F24',
+            deep:    '#0F1B3D',
+            navy:    '#141F3D',
+            teal:    '#2FA79C',
+            tealdk:  '#146860',
+            mint:    '#8FE3D6',
+            amber:   '#F5A623',
+            amberdk: '#D98A0E',
+            fog:     '#EEF2F5',
+            paper:   '#F8FAFB',
+            line:    '#E1E6EA',
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #F8FAFB; color: #0A0F24; -webkit-font-smoothing: antialiased; }
+  .disp    { font-family: 'Poppins', system-ui, sans-serif; }
+  .num     { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+
+  .hero-bg { background: linear-gradient(150deg, #0A0F24 0%, #0F1B3D 60%, #0A0F24 100%); }
+  .card    { background: #FFFFFF; border: 1px solid #E1E6EA; border-radius: 18px; }
+  .card-dk { background: linear-gradient(160deg, #0F1B3D 0%, #0A0F24 100%); border-radius: 20px; }
+  .card-tl { background: linear-gradient(150deg, #146860 0%, #2FA79C 100%); border-radius: 20px; }
+  .topbar::before { content:''; position:absolute; top:0; left:24px; right:24px; height:4px; border-radius:0 0 6px 6px; background: linear-gradient(90deg,#2FA79C,#F5A623); }
+  .topbar-tl::before { content:''; position:absolute; top:0; left:24px; right:24px; height:4px; border-radius:0 0 6px 6px; background: #2FA79C; }
+  .topbar-am::before { content:''; position:absolute; top:0; left:24px; right:24px; height:4px; border-radius:0 0 6px 6px; background: #F5A623; }
+
+  .btn-amber   { background: #F5A623; color: #0A0F24; border-radius: 999px; font-weight: 700; padding: 14px 28px; transition: all .15s; display: inline-block; box-shadow: 0 10px 28px -6px rgba(245,166,35,0.45); }
+  .btn-amber:hover { background: #FFC15C; transform: translateY(-1px); }
+  .btn-outline { border: 1.5px solid #2FA79C; color: #8FE3D6; border-radius: 999px; font-weight: 600; padding: 13px 26px; transition: all .15s; display: inline-block; }
+  .btn-outline:hover { background: rgba(47,167,156,0.14); }
+
+  .pill    { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+  .pill-tl { background: rgba(47,167,156,0.10); color: #146860; border: 1px solid rgba(47,167,156,0.30); }
+  .pill-am { background: rgba(245,166,35,0.14); color: #A6650C; border: 1px solid rgba(245,166,35,0.38); }
+  .pill-dk { background: rgba(255,255,255,0.08); color: #E8ECF0; border: 1px solid rgba(255,255,255,0.16); }
+
+  .nav-a   { font-size: 13px; font-weight: 500; color: rgba(232,236,240,0.75); padding: 8px 14px; border-radius: 999px; text-decoration: none; transition: all 0.15s; letter-spacing: 0.02em; }
+  .nav-a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+  .s-anch  { scroll-margin-top: 84px; }
+  .grad-amber { background: linear-gradient(95deg,#FFC15C,#F5A623); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  details summary { cursor: pointer; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+
+  .tile    { transition: transform .18s, box-shadow .18s; }
+  .tile:hover { transform: translateY(-4px); box-shadow: 0 16px 32px -10px rgba(10,15,36,0.16); }
+  .badge   { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  .sdot    { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .sline   { width: 2px; flex: 1; min-height: 18px; margin: 2px 0 2px 4px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+// ── Icon set (line icons — no emoji) ────────────────────────────────────────
+
+const I = {
+  building: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="1.5" stroke={c} strokeWidth="1.6"/><path d="M9 7h1.2M13.8 7H15M9 10.5h1.2M13.8 10.5H15M9 14h1.2M13.8 14H15" stroke={c} strokeWidth="1.6" strokeLinecap="round"/><path d="M10 21v-3.2a2 2 0 0 1 4 0V21" stroke={c} strokeWidth="1.6"/></svg>,
+  chart: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 20V10M11 20V4M18 20v-7" stroke={c} strokeWidth="2" strokeLinecap="round"/><path d="M3 21h18" stroke={c} strokeWidth="1.6" strokeLinecap="round"/></svg>,
+  user: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke={c} strokeWidth="1.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" stroke={c} strokeWidth="1.6" strokeLinecap="round"/></svg>,
+  chat: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H10l-4 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5v-7Z" stroke={c} strokeWidth="1.6" strokeLinejoin="round"/><path d="M8 9.2h8M8 12h5" stroke={c} strokeWidth="1.4" strokeLinecap="round"/></svg>,
+  mail: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke={c} strokeWidth="1.6"/><path d="M4.5 7l7 5.5 7-5.5" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  target: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke={c} strokeWidth="1.6"/><circle cx="12" cy="12" r="4.6" stroke={c} strokeWidth="1.6"/><circle cx="12" cy="12" r="1.4" fill={c}/></svg>,
+  calendar: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="5.5" width="16" height="14.5" rx="2" stroke={c} strokeWidth="1.6"/><path d="M4 9.5h16M8 3.5v4M16 3.5v4" stroke={c} strokeWidth="1.6" strokeLinecap="round"/><path d="M8.5 13.2l1.8 1.8 4.2-4.4" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  moon: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.5 6.5 0 0 0 10.2 10.2Z" stroke={c} strokeWidth="1.6" strokeLinejoin="round"/></svg>,
+  plug: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 3v4M15 3v4M6.5 7h11l-.6 5.3a5 5 0 0 1-9.8 0L6.5 7Z" stroke={c} strokeWidth="1.6" strokeLinejoin="round"/><path d="M12 16.5V21" stroke={c} strokeWidth="1.6" strokeLinecap="round"/></svg>,
+  check: (c) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill={c} opacity="0.14"/><path d="M7.5 12.5l3 3 6-6.5" stroke={c} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  bolt: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" stroke={c} strokeWidth="1.6" strokeLinejoin="round"/></svg>,
+  leak: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.5 6 10.5a6 6 0 1 1-12 0C6 9.5 12 3 12 3Z" stroke={c} strokeWidth="1.6" strokeLinejoin="round"/><path d="M12 13.5v4" stroke={c} strokeWidth="1.4" strokeLinecap="round" opacity="0.5"/></svg>,
+  sparkle: (c) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" stroke={c} strokeWidth="1.6" strokeLinecap="round"/></svg>,
+};
+function Icon({ name, color = '#146860' }) { return I[name] ? I[name](color) : null; }
+function Badge({ name, tint = 'teal', size = 52 }) {
+  const bg = tint === 'teal' ? 'rgba(47,167,156,0.12)' : tint === 'amber' ? 'rgba(245,166,35,0.16)' : 'rgba(20,30,60,0.08)';
+  const color = tint === 'teal' ? '#146860' : tint === 'amber' ? '#A6650C' : '#0A0F24';
+  return <div className="badge" style={{ width: size, height: size, background: bg }}><Icon name={name} color={color} /></div>;
+}
+
+function DotWave({ w = 640, h = 220, color = '#8FE3D6' }) {
+  const n = 64;
+  const dots = Array.from({ length: n }, (_, i) => {
+    const t = i / (n - 1);
+    const x = t * w;
+    const y = h * 0.62 + Math.sin(t * Math.PI * 1.35) * h * 0.30 - t * h * 0.30;
+    const r = t < 0.15 ? 1 : 1.1 + (i % 4 === 0 ? 1.1 : 0.4);
+    const op = 0.10 + t * 0.65;
+    return { x, y, r, op };
+  });
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="pointer-events-none select-none">
+      {dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={d.r} fill={color} opacity={d.op} />)}
+    </svg>
+  );
+}
+
+function Bullseye({ size = 200 }) {
+  const c = size / 2;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <circle cx={c} cy={c} r={c - 6} fill="none" stroke="#2FA79C" strokeOpacity="0.14" strokeWidth={size*0.09}/>
+      <circle cx={c} cy={c} r={c*0.68} fill="none" stroke="#2FA79C" strokeOpacity="0.30" strokeWidth={size*0.08}/>
+      <circle cx={c} cy={c} r={c*0.4} fill="none" stroke="#2FA79C" strokeOpacity="0.55" strokeWidth={size*0.07}/>
+      <circle cx={c} cy={c} r={size*0.10} fill="#F5A623"/>
+      <circle cx={c} cy={c} r={size*0.035} fill="#0A0F24"/>
+    </svg>
+  );
+}
+
+function ParoMark({ color = '#FFFFFF', size = 15 }) {
+  const rows = [1, 2, 3];
+  return (
+    <div className="flex items-center gap-2.5">
+      <svg width={size * 1.6} height={size * 1.3} viewBox="0 0 30 22">
+        {rows.map((count, ri) => Array.from({ length: count }, (_, ci) => {
+          const rowY = 4 + ri * 6.5;
+          const spacing = 7;
+          const startX = 15 - ((count - 1) * spacing) / 2;
+          return <circle key={`${ri}-${ci}`} cx={startX + ci * spacing} cy={rowY} r="2" fill={color} opacity={0.55 + ri * 0.22} />;
+        }))}
+      </svg>
+      <span className="disp font-light tracking-[0.22em] text-lg" style={{ color }}>PARO</span>
+    </div>
+  );
+}
+
+function QualifiedMark({ h = 18 }) {
+  return (
+    <svg height={h} viewBox="0 0 108 26" aria-label="Qualified">
+      <circle cx="13" cy="13" r="12" stroke="#2FA79C" strokeWidth="2" fill="none"/>
+      <path d="M8 18 L8 10 L10.8 10 L13 15 L15.2 10 L18 10 L18 18 L16 18 L16 13 L13.8 18 L12.2 18 L10 13 L10 18 Z" fill="#2FA79C"/>
+      <text x="32" y="18.5" fontFamily="Inter,sans-serif" fontSize="14" fontWeight="700" fill="#2FA79C" letterSpacing="-0.3">Qualified</text>
+    </svg>
+  );
+}
+
+function StepLane({ steps, dotColor }) {
+  return (
+    <div>
+      {steps.map((f, i, arr) => (
+        <div key={i} className="flex gap-3">
+          <div className="flex flex-col items-center">
+            <div className="sdot" style={{ background: f.s === 'warn' ? '#F5A623' : dotColor }}></div>
+            {i < arr.length - 1 && <div className="sline" style={{ background: `linear-gradient(180deg, ${dotColor}, transparent)` }}></div>}
+          </div>
+          <p className={`text-sm pb-4 ${f.s === 'warn' ? 'font-semibold' : ''}`} style={{ color: f.s === 'warn' ? '#F5A623' : 'rgba(255,255,255,0.85)' }}>{f.t}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+
+// ── Data ───────────────────────────────────────────────────────────────────
+
+const NAV = [
+  { id: 'gap',   label: 'The Gap'   },
+  { id: 'fit',   label: 'Why Paro'  },
+  { id: 'piper', label: 'Piper'     },
+  { id: 'cases', label: 'On paro.ai'},
+  { id: 'talk',  label: "Let's Talk"},
+];
+
+const AUDIENCES = [
+  { icon: 'building', tint: 'teal',  label: 'Businesses',       need: 'Bookkeeping, CFO, tax help', cycle: 'Consultative — weeks-long decision' },
+  { icon: 'chart',     tint: 'amber',label: 'Accounting Firms', need: 'Staff augmentation, overflow', cycle: 'Seasonal urgency, firm growth' },
+  { icon: 'user',      tint: 'navy', label: 'Experts',          need: 'Vetting Paro as a partner', cycle: 'Trust-driven, individual decision' },
+];
+
+const WEB_FLOW = [
+  { t: 'Visitor lands on paro.ai',   s: 'up'   },
+  { t: 'Browses, doesn\'t convert',  s: 'warn' },
+  { t: 'Leaves. No one said hello.', s: 'up'   },
+];
+const INBOX_FLOW = [
+  { t: 'Form or download submitted', s: 'up'   },
+  { t: 'Sits in the queue',          s: 'warn' },
+  { t: 'SDR replies — hours later',  s: 'up'   },
+];
+
+const FIT_CHECKS = [
+  { t: '50,000+ monthly sessions', d: 'The exact traffic volume where real-time engagement moves the needle.' },
+  { t: 'Inbound, consultation-driven funnel', d: 'Not self-serve signup — a "Schedule a Consultation" motion, built for a conversation.' },
+  { t: 'Multiple buyer personas, one experience', d: 'Businesses, firms, and experts all fighting for relevance in a single generic form.' },
+];
+
+const WEB_CAPS = [
+  { icon: 'chat',     label: 'Pounces first',       d: 'Opens with a personalized message the moment high-intent visitors land.' },
+  { icon: 'target',   label: 'Qualifies live',      d: 'Real conversation — text, voice, or video — in the buyer\'s language.' },
+  { icon: 'calendar', label: 'Books on the spot',   d: 'Meeting scheduled directly in the conversation.' },
+];
+const INBOX_CAPS = [
+  { icon: 'mail',     label: 'Replies instantly',   d: 'Inbound leads get a real response in minutes, not days.' },
+  { icon: 'sparkle',  label: 'Nurtures automatically', d: 'Keeps leads warm with personalized follow-up until they\'re ready.' },
+  { icon: 'calendar', label: 'Books from the inbox', d: 'Qualifies over email and schedules the consultation directly.' },
+];
+
+const USE_CASES = [
+  {
+    n: '01', title: 'By Audience', tag: 'Website', tagTint: 'tl',
+    situation: 'A CPA firm and a small business owner land on the same "Get Started" form today.',
+    steps: [
+      { s: 'Detect', d: 'Piper reads the page — CPA firm services vs. business pages — before a word is typed.' },
+      { s: 'Engage', d: 'Each audience gets its own conversation, built for its own decision.' },
+      { s: 'Book',   d: 'Qualify and schedule the right consultation, in one motion.' },
+    ],
+    outcome: 'One form becomes three relevant journeys.',
+  },
+  {
+    n: '02', title: 'By Intent', tag: 'Website', tagTint: 'tl',
+    situation: 'Someone on the $2,500 AI Tax Minimization page is signaling real intent, right now.',
+    steps: [
+      { s: 'Pounce',  d: '"Looks like you\'re exploring tax minimization — happy to help."' },
+      { s: 'Answer',  d: 'Product questions, objections, competitive intel — handled live.' },
+      { s: 'Convert', d: 'Consultation booked before the visitor moves on.' },
+    ],
+    outcome: 'Hot visitors get a real conversation, not a follow-up email hours later.',
+  },
+  {
+    n: '03', title: 'After They Leave', tag: 'Inbox', tagTint: 'am',
+    situation: 'A partial form or a resource download goes quiet. Today, that\'s a manual follow-up queue.',
+    steps: [
+      { s: 'Detect',  d: 'Piper knows within minutes when a lead goes cold after a partial form or download.' },
+      { s: 'Follow up', d: 'Sends a personalized email referencing exactly what they were looking at — not a generic drip.' },
+      { s: 'Book',    d: 'Qualifies over email and books the consultation directly from the inbox.' },
+    ],
+    outcome: 'Warm leads don\'t go cold waiting on a human — on the site or off it.',
+  },
+];
+
+const WHY = [
+  { icon: 'leak', title: 'Why Change',    body: 'Visitors who leave without a word, and leads who wait in a queue, are both pipeline quietly leaking — on the site and in the inbox.' },
+  { icon: 'plug', title: 'Why Qualified', body: 'Piper works alongside Salesforce and HubSpot. No rip and replace, no migration, no new admin console.' },
+  { icon: 'bolt', title: 'Why Now',       body: 'Turnkey in under 45 days. Pipeline lift is automatic — no new headcount, hiring, or retraining.' },
+];
+
+
+// ── Sections ─────────────────────────────────────────────────────────────
+
+function Header() {
+  return (
+    <header className="sticky top-0 z-50" style={{ background: 'rgba(10,15,36,0.92)', backdropFilter: 'blur(10px)', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+      <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <ParoMark size={14} />
+          <span className="text-white/25 text-lg">×</span>
+          <QualifiedMark h={17} />
+        </div>
+        <nav className="hidden md:flex items-center gap-1">
+          {NAV.map(n => <a key={n.id} href={`#${n.id}`} className="nav-a">{n.label}</a>)}
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="hero-bg relative overflow-hidden">
+      <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full blur-3xl opacity-25" style={{background:'#F5A623'}}></div>
+      <div className="absolute right-0 bottom-0 opacity-70"><DotWave w={760} h={280} color="#8FE3D6" /></div>
+      <div className="relative max-w-6xl mx-auto px-6 pt-24 pb-20">
+        <div className="inline-flex items-center gap-2 pill pill-dk mb-8">
+          <span>For paro.ai</span><span className="opacity-40">·</span><span>Prepared by Salesforce</span>
+        </div>
+
+        <h1 className="disp text-white font-light leading-[1.05] tracking-tight max-w-3xl"
+            style={{ fontSize: 'clamp(2.6rem,6vw,4.6rem)' }}>
+          More pipeline.<br/>
+          Same traffic.<br/>
+          <span className="font-semibold grad-amber">Zero new headcount.</span>
+        </h1>
+
+        <p className="text-white/60 text-lg mt-8 max-w-xl leading-relaxed">
+          50,000 visitors hit paro.ai every month. Most either leave without a word, or fill out a
+          form and wait. <span className="text-white font-medium">Piper</span> — Qualified's AI SDR
+          Agent — works every one of them, on the website and in the inbox, right alongside the
+          Salesforce and HubSpot you already run.
+        </p>
+
+        <div className="flex flex-wrap gap-2 mt-6">
+          {['No rip and replace', 'Works with Salesforce + HubSpot', 'Live in 45 days'].map((t,i) => (
+            <span key={i} className="pill pill-dk"><Icon name="check" color="#8FE3D6" /> {t}</span>
+          ))}
+        </div>
+
+        <div className="mt-9 flex flex-wrap gap-3">
+          <a href="#talk" className="btn-amber">Get the 20-minute walkthrough →</a>
+          <a href="#gap" className="btn-outline">See the gap</a>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 pt-10 border-t border-white/10">
+          {[
+            { v: '50K',  l: 'Monthly visitors' },
+            { v: '2',    l: 'Channels, one agent' },
+            { v: '45',   l: 'Days to live' },
+            { v: '0',    l: 'New headcount required' },
+          ].map((s, i) => (
+            <div key={i}>
+              <p className="disp text-white font-semibold" style={{ fontSize: 'clamp(2.2rem,4vw,3.2rem)' }}>{s.v}</p>
+              <p className="text-white/45 text-sm mt-1">{s.l}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TheGap() {
+  return (
+    <section id="gap" className="s-anch py-24 bg-pr-paper">
+      <div className="max-w-6xl mx-auto px-6">
+        <p className="eyebrow text-pr-teal mb-3">The Gap</p>
+        <h2 className="disp text-pr-ink font-light leading-[1.08] tracking-tight mb-14 max-w-3xl"
+            style={{ fontSize: 'clamp(2rem,4.4vw,3.2rem)' }}>
+          Three buyers.<br/><span className="font-semibold">One undifferentiated experience.</span>
+        </h2>
+
+        <div className="grid lg:grid-cols-3 gap-5 mb-14">
+          {AUDIENCES.map((a, i) => (
+            <div key={i} className="card topbar relative tile p-7">
+              <Badge name={a.icon} tint={a.tint} />
+              <p className="disp font-semibold text-pr-ink text-lg mt-4">{a.label}</p>
+              <p className="text-slate-600 text-sm mt-1">{a.need}</p>
+              <p className="text-slate-400 text-xs mt-1">{a.cycle}</p>
+              <div className="pill pill-am mt-5">Same funnel as everyone else</div>
+            </div>
+          ))}
+        </div>
+
+        <p className="eyebrow text-slate-400 mb-4">The gap shows up in two places</p>
+        <div className="card-dk p-9 relative overflow-hidden">
+          <div className="absolute right-0 top-0 opacity-20 hidden md:block"><DotWave w={280} h={180} color="#8FE3D6" /></div>
+          <div className="grid md:grid-cols-2 gap-10 relative z-10">
+            <div>
+              <p className="eyebrow mb-4" style={{color:'#8FE3D6'}}>On the Website</p>
+              <StepLane steps={WEB_FLOW} dotColor="#2FA79C" />
+            </div>
+            <div>
+              <p className="eyebrow mb-4" style={{color:'#F5A623'}}>In the Inbox</p>
+              <StepLane steps={INBOX_FLOW} dotColor="#F5A623" />
+            </div>
+          </div>
+        </div>
+        <p className="text-slate-500 text-sm mt-4 max-w-2xl">Two different channels. Same result: real intent cools off before a human ever responds.</p>
+      </div>
+    </section>
+  );
+}
+
+function BullseyeFit() {
+  return (
+    <section id="fit" className="s-anch py-24 bg-white">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="grid lg:grid-cols-2 gap-14 items-center">
+          <div className="flex justify-center">
+            <div className="relative">
+              <Bullseye size={280} />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="disp text-xs font-bold tracking-wide text-pr-ink bg-white px-3 py-1 rounded-full shadow-md">paro.ai</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p className="eyebrow text-pr-teal mb-3">Why Paro</p>
+            <h2 className="disp text-pr-ink font-light leading-[1.08] tracking-tight mb-5"
+                style={{ fontSize: 'clamp(2rem,4.4vw,3rem)' }}>
+              This isn't a stretch fit.<br/><span className="font-semibold">It's a bullseye.</span>
+            </h2>
+            <p className="text-slate-600 leading-relaxed mb-8 max-w-md">
+              Piper is purpose-built for exactly the setup paro.ai already has. This is precisely the profile it was designed for.
+            </p>
+            <div className="space-y-4">
+              {FIT_CHECKS.map((f, i) => (
+                <div key={i} className="flex gap-3">
+                  <Icon name="check" color="#2FA79C" />
+                  <div>
+                    <p className="font-semibold text-pr-ink text-sm">{f.t}</p>
+                    <p className="text-slate-500 text-sm mt-0.5">{f.d}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function MeetPiper() {
+  return (
+    <section id="piper" className="s-anch py-24 bg-pr-paper">
+      <div className="max-w-6xl mx-auto px-6">
+        <p className="eyebrow text-pr-teal mb-3">Meet Piper</p>
+        <div className="flex flex-wrap items-end justify-between gap-6 mb-4">
+          <h2 className="disp text-pr-ink font-light leading-[1.08] tracking-tight max-w-xl"
+              style={{ fontSize: 'clamp(2rem,4.4vw,3.2rem)' }}>
+            One agent.<br/><span className="font-semibold">Two channels, working together.</span>
+          </h2>
+          <div className="flex items-center gap-8">
+            <div><p className="disp text-3xl font-semibold text-pr-ink">600+</p><p className="text-xs text-slate-500 mt-1">Brands live today</p></div>
+            <div><p className="disp text-3xl font-semibold text-pr-ink">#1</p><p className="text-xs text-slate-500 mt-1">Forrester Wave leader</p></div>
+          </div>
+        </div>
+        <p className="text-slate-600 leading-relaxed max-w-2xl mb-12">
+          Piper isn't a website chat widget. She's an AI SDR Agent that follows the lead —
+          engaging visitors live on paro.ai, then picking the conversation back up over email
+          the moment they leave. Same agent, same context, both channels.
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-6 mb-6">
+          <div className="card topbar-tl relative p-7">
+            <div className="flex items-center gap-2 mb-5">
+              <Badge name="target" tint="teal" size={40} />
+              <p className="disp font-semibold text-pr-ink text-lg">On the Website</p>
+            </div>
+            <div className="space-y-4">
+              {WEB_CAPS.map((c, i) => (
+                <div key={i} className="flex gap-3">
+                  <Icon name={c.icon} color="#146860" />
+                  <div><p className="font-semibold text-pr-ink text-sm">{c.label}</p><p className="text-slate-500 text-sm mt-0.5">{c.d}</p></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="card topbar-am relative p-7">
+            <div className="flex items-center gap-2 mb-5">
+              <Badge name="mail" tint="amber" size={40} />
+              <p className="disp font-semibold text-pr-ink text-lg">In the Inbox</p>
+            </div>
+            <div className="space-y-4">
+              {INBOX_CAPS.map((c, i) => (
+                <div key={i} className="flex gap-3">
+                  <Icon name={c.icon} color="#A6650C" />
+                  <div><p className="font-semibold text-pr-ink text-sm">{c.label}</p><p className="text-slate-500 text-sm mt-0.5">{c.d}</p></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="card p-5 flex gap-3 items-start" style={{borderColor:'rgba(47,167,156,0.35)', background:'rgba(47,167,156,0.05)'}}>
+          <Icon name="plug" color="#146860" />
+          <p className="text-sm text-pr-tealdk leading-relaxed">
+            <span className="font-semibold">Doesn't replace HubSpot or Salesforce.</span> Piper reads account data and routing rules inside them, in real time, on both channels. No migration. No new admin console.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StatBanner() {
+  return (
+    <section className="py-20 hero-bg relative overflow-hidden">
+      <div className="absolute left-0 top-0 opacity-30"><DotWave w={500} h={220} color="#8FE3D6" /></div>
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] rounded-full blur-3xl opacity-20" style={{background:'#2FA79C'}}></div>
+      <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
+        <p className="disp text-white font-semibold leading-none" style={{ fontSize: 'clamp(4rem,12vw,9rem)' }}>13×</p>
+        <p className="disp text-white/90 font-light text-xl md:text-2xl mt-4 max-w-xl mx-auto leading-snug">
+          "Piper does the work of <span className="font-semibold text-pr-mint">13 SDRs.</span>"
+        </p>
+        <p className="text-white/40 text-sm mt-4 uppercase tracking-wider">— Chief Marketing Officer, Sinch</p>
+
+        <div className="inline-flex flex-wrap items-center gap-3 mt-9 pill pill-dk">
+          <span className="text-pr-mint font-bold">−20% BDRs</span><span className="opacity-40">·</span>
+          <span className="text-pr-amber font-bold">+22% opportunities</span><span className="opacity-40">·</span>
+          <span className="opacity-70">Vertafore</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function UseCases() {
+  const [active, setActive] = useState(0);
+  const uc = USE_CASES[active];
+  return (
+    <section id="cases" className="s-anch py-24 bg-white">
+      <div className="max-w-6xl mx-auto px-6">
+        <p className="eyebrow text-pr-teal mb-3">On paro.ai</p>
+        <h2 className="disp text-pr-ink font-light leading-[1.08] tracking-tight mb-10 max-w-2xl"
+            style={{ fontSize: 'clamp(2rem,4.4vw,3.2rem)' }}>
+          Not hypothetical.<br/><span className="font-semibold">Built for your pages and your inbox.</span>
+        </h2>
+
+        <div className="flex gap-2 mb-6">
+          {USE_CASES.map((u, i) => (
+            <button key={u.n} onClick={() => setActive(i)}
+              className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${active === i ? 'bg-pr-ink text-white' : 'bg-pr-paper text-pr-ink border border-pr-line hover:border-pr-teal'}`}>
+              {u.title}
+            </button>
+          ))}
+        </div>
+
+        <div className={`card relative p-9 ${uc.tagTint === 'am' ? 'topbar-am' : 'topbar-tl'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <h3 className="disp text-2xl font-semibold text-pr-ink">{uc.situation}</h3>
+            <span className={`pill shrink-0 ${uc.tagTint === 'am' ? 'pill-am' : 'pill-tl'}`}>{uc.tag}</span>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-5 mb-6">
+            {uc.steps.map((s, i) => (
+              <div key={i} className="bg-pr-fog rounded-2xl p-5">
+                <p className="eyebrow text-pr-teal mb-2">{String(i + 1).padStart(2, '0')} · {s.s}</p>
+                <p className="text-sm text-slate-700 leading-relaxed">{s.d}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl px-6 py-4" style={{ background: 'rgba(47,167,156,0.08)', border: '1px solid rgba(47,167,156,0.25)' }}>
+            <p className="text-pr-tealdk font-semibold text-sm">→ {uc.outcome}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Why() {
+  return (
+    <section className="py-24 bg-pr-paper">
+      <div className="max-w-6xl mx-auto px-6">
+        <p className="eyebrow text-pr-teal mb-3">The Short Version</p>
+        <h2 className="disp text-pr-ink font-light leading-[1.08] tracking-tight mb-12 max-w-2xl"
+            style={{ fontSize: 'clamp(2rem,4.4vw,3.2rem)' }}>
+          Why change. Why Qualified.<br/><span className="font-semibold">Why now.</span>
+        </h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          {WHY.map((r, i) => (
+            <div key={i} className="card topbar relative tile p-8">
+              <Badge name={r.icon} tint={i === 0 ? 'amber' : i === 1 ? 'teal' : 'navy'} />
+              <p className="disp font-semibold text-pr-ink text-lg leading-snug mt-5 mb-2">{r.title}</p>
+              <p className="text-slate-600 text-sm leading-relaxed">{r.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Talk() {
+  return (
+    <section id="talk" className="s-anch py-24 hero-bg relative overflow-hidden">
+      <div className="absolute right-0 bottom-0 opacity-40"><DotWave w={600} h={240} color="#8FE3D6" /></div>
+      <div className="max-w-6xl mx-auto px-6 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-14 items-center">
+          <div>
+            <p className="eyebrow text-pr-mint mb-3">Let's Talk</p>
+            <h2 className="disp text-white font-light leading-[1.08] tracking-tight mb-6"
+                style={{ fontSize: 'clamp(2.2rem,4.8vw,3.6rem)' }}>
+              The ask is small.<br/><span className="font-semibold text-pr-mint">20 minutes.</span>
+            </h2>
+            <p className="text-white/60 leading-relaxed max-w-md mb-6">
+              A live walkthrough of Piper working both channels — website and inbox — on a site with a similar consultative, multi-audience motion. Real conversations, no slides.
+            </p>
+            <div className="flex flex-wrap gap-2 mb-8">
+              {['No rip and replace', 'No added headcount', 'Live in 45 days'].map((t,i) => (
+                <span key={i} className="pill pill-dk"><Icon name="check" color="#8FE3D6" /> {t}</span>
+              ))}
+            </div>
+            <a href="#" className="btn-amber">Book the walkthrough →</a>
+          </div>
+
+          <div className="card-tl p-8">
+            <p className="eyebrow text-white/70 mb-4">Your contact at Salesforce</p>
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.20)' }}>
+                <span className="disp text-xl font-bold text-white">SF</span>
+              </div>
+              <div>
+                <p className="disp text-2xl font-semibold text-white">Sam Flemmer</p>
+                <p className="text-white/70 text-sm mt-0.5">Account Executive · Salesforce</p>
+              </div>
+            </div>
+            <div className="my-6" style={{ height: 1, background: 'rgba(255,255,255,0.20)' }}></div>
+            <p className="text-white/70 text-sm leading-relaxed">
+              Specialist in Marketing Cloud and Qualified for growth-stage B2B companies. No commitment required — if it fits, Piper can be live on paro.ai in 45 days.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="bg-pr-ink py-8" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+      <div className="max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <ParoMark size={11} color="rgba(255,255,255,0.5)" />
+          <span className="text-white/25">×</span>
+          <span className="text-white/40 text-sm">Qualified from Salesforce</span>
+        </div>
+        <p className="num text-xs text-white/25">Prepared for paro.ai · Confidential</p>
+      </div>
+    </footer>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <Header />
+      <Hero />
+      <TheGap />
+      <BullseyeFit />
+      <MeetPiper />
+      <StatBanner />
+      <UseCases />
+      <Why />
+      <Talk />
+      <Footer />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
